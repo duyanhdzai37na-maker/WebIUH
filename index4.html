@@ -1,0 +1,71 @@
+<!-- Bước 5 & 6: Nút Lưu – kiểm tra validation rồi thêm vào table -->
+          <button type="button" class="btn btn-success" id="saveBtn">Lưu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS (bundle đã gồm Popper, cần cho modal) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    const modalEl = document.getElementById('studentModal');
+    const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+
+    const nameInput = document.getElementById('name');
+    const emailInput = document.getElementById('email');
+    const phoneInput = document.getElementById('phone');
+    const tbody = document.getElementById('studentTable');
+    const saveBtn = document.getElementById('saveBtn');
+
+    // Hiển thị hoặc ẩn lỗi của một ô input
+    function setValid(input, isValid) {
+      input.classList.toggle('is-invalid', !isValid);
+      return isValid;
+    }
+
+    // Kiểm tra toàn bộ form, trả về true nếu tất cả hợp lệ
+    function validateForm() {
+      const name = nameInput.value.trim();
+      const email = emailInput.value.trim();
+      const phone = phoneInput.value.trim();
+
+      const okName = setValid(nameInput, name !== '');
+      const okEmail = setValid(emailInput, /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
+      const okPhone = setValid(phoneInput, /^0\d{9}$/.test(phone));
+
+      return okName && okEmail && okPhone;
+    }
+
+    // Thêm một dòng mới vào table
+    function addStudentToTable(name, email, phone) {
+      const row = tbody.insertRow();
+      const values = [tbody.rows.length, name, email, phone];
+      values.forEach(value => {
+        const cell = row.insertCell();
+        cell.textContent = value; // dùng textContent để tránh chèn HTML
+      });
+    }
+
+    // Xử lý khi nhấn nút Lưu
+    saveBtn.addEventListener('click', () => {
+      if (!validateForm()) return; // có lỗi thì dừng, hiện lỗi đỏ
+
+      addStudentToTable(
+        nameInput.value.trim(),
+        emailInput.value.trim(),
+        phoneInput.value.trim()
+      );
+      modal.hide();
+    });
+
+    // Khi modal đóng xong thì xóa dữ liệu và trạng thái lỗi cũ
+    modalEl.addEventListener('hidden.bs.modal', () => {
+      [nameInput, emailInput, phoneInput].forEach(input => {
+        input.value = '';
+        input.classList.remove('is-invalid');
+      });
+    });
+  </script>
+</body>
+</html>

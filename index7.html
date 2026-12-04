@@ -1,0 +1,250 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý khách hàng</title>
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="bootstrap/bootstrap.min.css">
+</head>
+
+<body class="bg-light">
+
+    <div class="container py-5">
+
+        <h2 class="text-center mb-4">DANH SÁCH KHÁCH HÀNG</h2>
+
+        <!-- Nút mở Modal -->
+        <button class="btn btn-primary mb-3"
+                data-bs-toggle="modal"
+                data-bs-target="#studentModal">
+            Thêm khách hàng
+        </button>
+
+        <!-- Bảng khách hàng -->
+        <table class="table table-bordered table-striped">
+            <thead class="table-dark">
+                <tr>
+                    <th>STT</th>
+                    <th>Họ tên</th>
+                    <th>Ngày sinh</th>
+                    <th>CCCD</th>
+                    <th>Ngày đi</th>
+                    <th>Ngày về</th>
+                    <th>SĐT</th>
+                    <th>Email</th>
+                </tr>
+            </thead>
+
+            <tbody id="studentTable">
+            </tbody>
+        </table>
+
+    </div>
+
+
+    <!-- MODAL -->
+    <div class="modal fade" id="studentModal">
+        <div class="modal-dialog">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">Thông tin khách hàng</h5>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal">
+                    </button>
+                </div>
+
+                <div class="modal-body">
+
+                    <form id="travelForm">
+
+                        <label>Họ và tên</label>
+                        <input type="text" id="name" class="form-control mb-2">
+
+                        <label>Ngày sinh</label>
+                        <input type="date" id="birthday" class="form-control mb-2">
+
+                        <label>CCCD</label>
+                        <input type="text" id="cccd" class="form-control mb-2">
+
+                        <label>Ngày đi</label>
+                        <input type="date" id="ngaydi" class="form-control mb-2">
+
+                        <label>Ngày về</label>
+                        <input type="date" id="ngayve" class="form-control mb-2">
+
+                        <label>Số điện thoại</label>
+                        <input type="text" id="phone" class="form-control mb-2">
+
+                        <label>Email</label>                        <input type="text" id="email" class="form-control mb-2">
+
+                    </form>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn btn-secondary"
+                            data-bs-dismiss="modal">
+                        Đóng
+                    </button>
+
+                    <button type="submit"
+                            form="travelForm"
+                            class="btn btn-success">
+                        Lưu thông tin
+                    </button>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Bootstrap JS -->
+    <script src="bootstrap/bootstrap.bundle.min.js"></script>
+
+
+    <!-- JAVASCRIPT -->
+    <script>
+
+        const form = document.getElementById("travelForm");
+        const tbody = document.getElementById("studentTable");
+
+        form.addEventListener("submit", function(event) {
+
+            event.preventDefault();
+
+            // Lấy dữ liệu
+            const name = document.getElementById("name").value.trim();
+            const birthday = document.getElementById("birthday").value;
+            const cccd = document.getElementById("cccd").value.trim();
+            const ngaydi = document.getElementById("ngaydi").value;
+            const ngayve = document.getElementById("ngayve").value;
+            const phone = document.getElementById("phone").value.trim();
+            const email = document.getElementById("email").value.trim();
+
+
+            // Lấy ngày hiện tại
+            const now = new Date();
+
+            const today = now.getFullYear() + "-" +
+                String(now.getMonth() + 1).padStart(2, "0") + "-" +
+                String(now.getDate()).padStart(2, "0");
+
+
+            // Kiểm tra họ tên: ít nhất 2 từ, mỗi từ viết hoa chữ đầu
+            const words = name.split(/\s+/);
+
+            const checkName = words.length >= 2 &&
+                words.every(word =>
+                    word[0] === word[0].toLocaleUpperCase("vi")
+                );
+
+
+            // Kiểm tra CCCD: đủ 12 chữ số
+            const checkCCCD = /^\d{12}$/.test(cccd);
+
+
+            // Kiểm tra số điện thoại: 0XXX-XXXXXX
+            const checkPhone = /^0\d{3}-\d{6}$/.test(phone);
+
+
+            // Kiểm tra email
+            const checkEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+
+            // Kiểm tra dữ liệu
+            if (
+                name === "" ||
+                birthday === "" ||
+                cccd === "" ||
+                ngaydi === "" ||
+                ngayve === "" ||
+                phone === "" ||
+                email === ""
+            ) {
+                alert("Vui lòng nhập đầy đủ thông tin!");
+                return;
+            }
+
+            if (!checkName) {
+                alert("Họ tên phải có ít nhất 2 từ và viết hoa chữ đầu!");
+                return;
+            }
+
+            if (birthday >= today) {
+                alert("Ngày sinh phải nhỏ hơn ngày hiện tại!");
+                return;
+            }
+
+            if (!checkCCCD) {
+                alert("CCCD phải có đúng 12 chữ số!");
+                return;
+            }
+
+            if (ngaydi <= today) {
+                alert("Ngày đi phải lớn hơn ngày hiện tại!");
+                return;
+            }
+
+            if (ngayve <= ngaydi) {
+                alert("Ngày về phải lớn hơn ngày đi!");
+                return;
+            }
+
+            if (!checkPhone) {
+                alert("Số điện thoại phải có dạng 0XXX-XXXXXX!");
+                return;
+            }
+
+            if (!checkEmail) {
+                alert("Email không hợp lệ!");
+                return;
+            }
+
+
+            // Thêm dữ liệu vào bảng
+            const row = tbody.insertRow();
+
+            const data = [
+                tbody.rows.length,
+                name,
+                birthday,
+                cccd,
+                ngaydi,
+                ngayve,
+                phone,
+                email
+            ];
+
+            data.forEach(function(value) {
+                const cell = row.insertCell();
+                cell.textContent = value;
+            });
+
+
+            // Xóa dữ liệu trong form
+            form.reset();
+
+            // Đóng Modal
+            const modalElement = document.getElementById("studentModal");
+            const modal = bootstrap.Modal.getInstance(modalElement);
+
+            if (modal) {
+                modal.hide();
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>

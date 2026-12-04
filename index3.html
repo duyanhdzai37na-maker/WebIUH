@@ -1,0 +1,238 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thông tin du lịch</title>
+
+    <link rel="stylesheet" href="bootstrap/bootstrap.min.css">
+</head>
+
+<body class="bg-light">
+
+<div class="container py-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <h1>Danh sách khách hàng</h1>
+
+        <button type="button"
+                class="btn btn-primary"
+                data-bs-toggle="modal"
+                data-bs-target="#khachhangModal">
+            + Thêm thông tin
+        </button>
+
+    </div>
+
+    <!-- BẢNG DANH SÁCH -->
+    <div class="card p-3">
+
+        <table class="table table-bordered table-striped">
+
+            <thead class="table-dark">
+                <tr>
+                    <th>STT</th>
+                    <th>Họ và tên</th>
+                    <th>Ngày sinh</th>
+                    <th>CCCD</th>
+                    <th>Số điện thoại</th>
+                    <th>Ngày đi</th>
+                    <th>Ngày về</th>
+                    <th>Email</th>
+                </tr>
+            </thead>
+
+            <tbody id="danhsach">
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- MODAL -->
+    <div class="modal fade" id="khachhangModal">
+
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+
+            <div class="modal-content">
+
+                <!-- HEADER -->
+                <div class="modal-header">
+
+                    <h5 class="modal-title">
+                        THÔNG TIN CÁ NHÂN - DU LỊCH
+                    </h5>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal">
+                    </button>
+
+                </div>
+
+
+                <!-- BODY -->
+                <div class="modal-body">
+
+                    <form id="travelForm">
+
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Họ và Tên</label>
+                            <input type="text" class="form-control"
+                                   id="name" placeholder="Nhập họ và tên">
+                                   <div class="invalid-feedback">Họ tên không được để trống.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="birthday" class="form-label">Ngày tháng năm sinh</label>
+                            <input type="date" class="form-control"
+                                   id="birthday">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="cccd" class="form-label">Số căn cước công dân</label>
+                            <input type="text" class="form-control"
+                                   id="cccd" placeholder="Nhập số căn cước công dân">
+                                   <div class="invalid-feedback">Số căn cước công dân phải gồm 12 chữ số.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="phone" class="form-label">Số điện thoại</label>
+                            <input type="tel" class="form-control"
+                                   id="phone" placeholder="XXXX-XXXXXX">
+                                   <div class="invalid-feedback">Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 0.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="ngaydi" class="form-label">Ngày đi</label>
+                            <input type="date" class="form-control"
+                                   id="ngaydi">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="ngayve" class="form-label">Ngày về</label>
+                            <input type="date" class="form-control"
+                                   id="ngayve">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" class="form-control"
+                                   id="email" placeholder="Nhập email">
+                                   <div class="invalid-feedback">Email không hợp lệ (ví dụ: example@gmail.com)</div>
+                        </div>
+
+                    </form>
+
+                </div>
+
+
+                <!-- FOOTER -->
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn btn-secondary"
+                            data-bs-dismiss="modal">
+                        Đóng
+                    </button>
+
+                    <button type="submit"
+                            form="travelForm"
+                            class="btn btn-primary">
+                        Gửi thông tin
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+<script>
+// Lấy form
+const form = document.getElementById("travelForm");
+
+// Lấy bảng
+const danhsach = document.getElementById("danhsach");
+
+function setValid(element, isValid) {
+    element.classList.toggle("is-invalid", !isValid);
+    return isValid;
+}
+
+form.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    // Lấy dữ liệu từ input
+    const name = document.getElementById("name").value;
+    const birthday = document.getElementById("birthday").value;
+    const cccd = document.getElementById("cccd").value;
+    const phone = document.getElementById("phone").value;
+    const ngaydi = document.getElementById("ngaydi").value;
+    const ngayve = document.getElementById("ngayve").value;
+    const email = document.getElementById("email").value;
+
+    // Kiểm tra ngày đi và ngày về
+    if (ngayve < ngaydi) {
+        alert("Ngày về không được trước ngày đi!");
+        return;
+    }
+
+    // Tạo dòng mới
+    const row = danhsach.insertRow();
+
+    // Đưa dữ liệu vào bảng
+    const data = [
+        name,
+        birthday,
+        cccd,
+        phone,
+        ngaydi,
+        ngayve,
+        email
+    ];
+
+    // Thêm số thứ tự
+    row.insertCell(0).textContent = danhsach.rows.length;
+
+    // Thêm các thông tin còn lại
+    data.forEach(function(item) {
+        const cell = row.insertCell();
+        cell.textContent = item;
+    });
+
+    // Xóa dữ liệu trong form
+    form.reset();
+
+    // Đóng Modal
+    const modalElement = document.getElementById("khachhangModal");
+    const modal = bootstrap.Modal.getInstance(modalElement);
+    modal.hide();
+
+});
+const form=document.getElementById('travelForm');
+const tbody=document.getElementById('danhsach');
+
+ function showError(id,message){
+    document.getElementById("id"+error).innerText=message;
+ }
+const name=document.getElementById('name').value.trim();
+const birthday=document.getElementById('birthday').value;
+const cccd=document.getElementById('cccd').value.trim();
+const phone=document.getElementById('phone').value.trim();
+const ngaydi=document.getElementById('ngaydi').value;
+const ngayve=document.getElementById('ngayve').value;
+
+</script>
+<script src="bootstrap/bootstrap.bundle.min.js"></script>
+
+
+
+</body>
+</html>
